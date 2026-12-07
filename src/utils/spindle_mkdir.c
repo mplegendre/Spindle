@@ -399,6 +399,10 @@ int spindle_mkdir(const char *path)
    if (check_mkdir_args(path, NULL) == -1)
       return -1;
 
+#if defined(TRACK_MKDIR)
+   track_mkdir(path);
+#endif
+      
    strcpy(resolved, path[0] == '/' ? "/" : ".");
    if (mkdir_impl(path, NULL, resolved) < 0) {
       return -1;
