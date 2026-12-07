@@ -29,5 +29,10 @@ else
     export FLUX_LD_PRELOAD=""
 fi
 
-exec flux run $FLUX_LD_PRELOAD -o userrc=spindle.rc -o spindle.level=high -o $FLUX_SPINDLE_OPTS $PROCS $*
+FLUX_DIRLIST_OPTS="-o spindle.python-prefix=`pwd`/dirlist_root"
+if [ "x$SPINDLE_NORELOCDIR" = "xtrue" ] ; then
+    FLUX_DIRLIST_OPTS="$FLUX_DIRLIST_OPTS -o spindle.reloc-dir=no"
+fi
+
+exec flux run $FLUX_LD_PRELOAD -o userrc=spindle.rc -o spindle.level=high -o $FLUX_SPINDLE_OPTS $FLUX_DIRLIST_OPTS $PROCS $*
 

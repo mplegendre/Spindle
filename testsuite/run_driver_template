@@ -71,6 +71,9 @@ fi
 
 echo Running: ./run_driver $* $SPINDLE_LAUNCH_MODE
 
+# dirlist_root is a python prefix so run_dirlist_tests() opendir calls go through spindle
+export SPINDLE_DIRLIST_OPTS="--python-prefix=`pwd`/dirlist_root"
+
 if [ $1 == --serial ] ; then
     exec SPINDLE_EXEC --level=high --launcher=serial $2
 fi
@@ -120,7 +123,14 @@ else
 export SPINDLE_BGQ_LD_PRELOAD="true"
 fi
 
-export SPINDLE_FLAGS="--level=high"
+export SPINDLE_FLAGS="--level=high $SPINDLE_DIRLIST_OPTS"
+if [ $2 == --norelocdir ] ; then
+# --level overrides explicit --reloc-* options, so leave it off here.  The
+# defaults already enable everything else --level=high would.
+export SPINDLE_DIRLIST_OPTS="$SPINDLE_DIRLIST_OPTS --reloc-dir=false"
+export SPINDLE_FLAGS="$SPINDLE_DIRLIST_OPTS"
+export SPINDLE_NORELOCDIR=true
+fi
 
 ./run_driver_rm $TEST_EXEC $*
 RESULT=$?

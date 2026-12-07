@@ -363,7 +363,8 @@ BUILT_SOURCES = libtest10.so libtest11.so libtest12.so libtest13.so \
 	close_range_test libtagmalloc.so liblongdlopendep.so \
 	liblongdlopen.so long_needed_path_test \
 	long_needed_app_malloc_test long_needed_lib_malloc_test \
-	realpath_free_test realpath_free_lib_test crash_test \
+	realpath_free_test realpath_free_lib_test dirlist_root/stamp \
+	crash_test \
 	crash_test_fixedaddr crash_test_pie libcrashfuncs.so \
 	libcrashctor.so libcrashfixed.so run_crash_tests.sh
 @BGQ_BLD_FALSE@DYNAMIC_FLAG = 
@@ -381,7 +382,7 @@ test_driver_libsLDADD = -ltest10 -ltest11 -ltest12 -ltest13 -ltest14 -ltest15 -l
 test_driver_libsLDFLAGS = -Wl,-E -L$(top_builddir)/testsuite $(MPI_CLDFLAGS) -L$(top_builddir)/src/client/spindle_api -L. $(DYNAMIC_FLAG) -no-install $(LDFLAGS) -Wl,-rpath,$(PWD)/origin_dir -L$(PWD)/origin_dir -Wl,-rpath-link,$(PWD)/origin_dir/origin_subdir -L$(PWD)/exeorigin_dir '-Wl,-rpath,$$ORIGIN/exeorigin_dir'
 REGLIB_SRC = $(srcdir)/registerlib.c
 LD_FUNCDICT = -L$(top_builddir)/testsuite -lfuncdict
-EXTRA_DIST = run_crash_tests_template.sh crash_test.c crash_functions.c crash_functions.h libcrashfuncs.c libcrashctor.c libcrashfixed.c
+EXTRA_DIST = make_dirlist_root.sh run_crash_tests_template.sh crash_test.c crash_functions.c crash_functions.h libcrashfuncs.c libcrashctor.c libcrashfixed.c
 LONG_NEEDED_PAD = $$(printf '/%.0s' $$(seq 300))
 LONG_NEEDED_TARGET = origin_dir/origin_subdir/liborigintarget.so
 LONG_NEEDED_LIBS = -Wl,--no-as-needed -lc "$(LONG_NEEDED_PAD)$(abs_builddir)/$(LONG_NEEDED_TARGET)" -ldl
@@ -418,7 +419,7 @@ CLEANFILES = libtest10.c libtest11.c libtest12.c libtest13.c \
 	close_range_test libtagmalloc.so liblongdlopendep.so \
 	liblongdlopen.so long_needed_path_test \
 	long_needed_app_malloc_test long_needed_lib_malloc_test \
-	realpath_free_test realpath_free_lib_test
+	realpath_free_test realpath_free_lib_test dirlist_root/stamp
 all: $(BUILT_SOURCES)
 	$(MAKE) $(AM_MAKEFLAGS) all-am
 
@@ -636,7 +637,7 @@ maintainer-clean-generic:
 	-test -z "$(BUILT_SOURCES)" || rm -f $(BUILT_SOURCES)
 clean: clean-am
 
-clean-am: clean-generic clean-libtool clean-noinstPROGRAMS \
+clean-am: clean-generic clean-libtool clean-local clean-noinstPROGRAMS \
 	mostlyclean-am
 
 distclean: distclean-am
@@ -708,7 +709,7 @@ uninstall-am:
 .MAKE: all check install install-am install-strip
 
 .PHONY: CTAGS GTAGS TAGS all all-am am--depfiles check check-am clean \
-	clean-generic clean-libtool clean-noinstPROGRAMS cscopelist-am \
+	clean-generic clean-libtool clean-local clean-noinstPROGRAMS cscopelist-am \
 	ctags ctags-am distclean distclean-compile distclean-generic \
 	distclean-libtool distclean-tags distdir dvi dvi-am html \
 	html-am info info-am install install-am install-data \
@@ -1086,6 +1087,12 @@ badlink.py:
 
 alias/aliastest.py: 
 	$(AM_V_GEN)mkdir -p alias/real1/real2 ; echo "fail" > alias/aliastest.py ; echo "pass" > alias/real1/aliastest.py ; ln -s real1/real2 alias/lnk
+
+dirlist_root/stamp: $(srcdir)/make_dirlist_root.sh
+	$(AM_V_GEN)sh $(srcdir)/make_dirlist_root.sh dirlist_root
+
+clean-local:
+	-if [ -d dirlist_root ] ; then chmod -R u+rwx dirlist_root ; rm -rf dirlist_root ; fi
 
 libbigtls1024.so: bigtls.c
 	$(AM_V_CCLD)$(CC) -o $@ -fPIC -shared $(CFLAGS) -Wall $< -DTLS_SIZE=1024
