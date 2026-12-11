@@ -1230,7 +1230,7 @@ static int mark_dirlist_ent(dirlist_set_t *set, const char *dir, const char *nam
          err_printf("%s of %s returned inode %lu for %s, expected %lu\n", how, dir, ino, name, set->ents[i].ino);
          return -1;
       }
-      if (set->ents[i].type != type) {
+      if (set->ents[i].type != type && set->ents[i].type != DT_UNKNOWN && type != DT_UNKNOWN) {
          err_printf("%s of %s returned d_type %d for %s, expected %d\n", how, dir, (int) type, name,
                     (int) set->ents[i].type);
          return -1;

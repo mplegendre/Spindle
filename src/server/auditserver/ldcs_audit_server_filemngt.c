@@ -177,6 +177,7 @@ char *filemngt_calc_localname(char *global_name, calc_local_t reqtype)
             filepart);
    strncpy(filepart, target, sizeof(filepart));
    filepart[sizeof(filepart)-1] = '\0';
+   filepart[255] = '\0';
 
    filemngt_calc_dirname(dirpart, target, sizeof(target));
    debug_printf3("Calling spindle_mkdir(%s, %s)\n", target, _ldcs_audit_server_cachepath);
