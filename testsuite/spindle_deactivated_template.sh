@@ -7,4 +7,4 @@ if [[ "x$SPINDLE_EXEC_TEST" != "xcorrect" ]]; then
     echo Failed. Environment not passed
     exit -1
 fi
-exec grep -q spindlens- /proc/self/maps
+exec grep -q libspindle_audit_pipe.so /proc/self/maps
