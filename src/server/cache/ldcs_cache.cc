@@ -347,9 +347,9 @@ static void lsAndCacheFiles(string dirname, size_t *bytesread) {
    entry = (struct dirent *) malloc(len);
 
    for (;;) {
-      GCC7_DISABLE_WARNING("-Wdeprecated-declarations");
+      GCC_DISABLE_WARNING("-Wdeprecated-declarations");
       result = readdir_r(d, entry, &dent);
-      GCC7_ENABLE_WARNING      
+      GCC_ENABLE_WARNING      
       if (result != 0)
          break;
       if (dent == NULL)

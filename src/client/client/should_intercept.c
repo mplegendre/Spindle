@@ -74,7 +74,7 @@ static int is_python_path(const char *pathname)
    return 0;
 }
 
-static int is_python(const char *pathname, char *last_dot)
+static int is_python(const char *pathname, const char *last_dot)
 {
    (void)pathname;
    if (last_dot &&
@@ -85,7 +85,7 @@ static int is_python(const char *pathname, char *last_dot)
    return 0;
 }
 
-static int is_compiled_python(const char *pathname, char *last_dot)
+static int is_compiled_python(const char *pathname, const char *last_dot)
 {
    (void)pathname;
    if (last_dot &&
@@ -95,7 +95,7 @@ static int is_compiled_python(const char *pathname, char *last_dot)
    return 0;
 }
 
-static int is_dso(const char *pathname, char *last_slash, char *last_dot)
+static int is_dso(const char *pathname, const char *last_slash, const char *last_dot)
 {
    (void)pathname;
    if (last_dot &&
@@ -119,7 +119,7 @@ int dlopen_filter(const char *pathname)
    return 1;
 }
 
-static int is_lib_prefix(const char *pathname, char *last_slash)
+static int is_lib_prefix(const char *pathname, const char *last_slash)
 {
    const char *filepart;
    if (last_slash && strncmp(last_slash, "/lib", 4) != 0)
@@ -140,7 +140,7 @@ static int is_lib_prefix(const char *pathname, char *last_slash)
 
 int open_filter(const char *fname, int flags)
 {
-   char *last_slash, *last_dot;
+   const char *last_slash, *last_dot;
 
    if (relocate_spindleapi()) {
       if (open_for_excl(flags))
@@ -182,7 +182,7 @@ int open_filter(const char *fname, int flags)
 #define open_for_excl(X) (*X == 'x')
 int fopen_filter(const char *fname, const char *flags)
 {
-   char *last_slash, *last_dot;
+   const char *last_slash, *last_dot;
 
    if (relocate_spindleapi()) {
       if (open_for_excl(flags))
@@ -236,7 +236,7 @@ int exec_filter(const char *fname)
 
 int stat_filter(const char *fname)
 {
-   char *last_dot, *last_slash;
+   const char *last_dot, *last_slash;
 
    if (relocate_spindleapi())
       return REDIRECT;

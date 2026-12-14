@@ -63,7 +63,7 @@ int addCWDToDir(pid_t pid, char *dir, int result_size)
 
 int parseFilenameNoAlloc(const char *name, char *file, char *dir, int result_size)
 {
-   char *last_slash = strrchr(name, '/');
+   const char *last_slash = strrchr(name, '/');
    int size;
    if (last_slash) {
       strncpy(file, last_slash+1, result_size);

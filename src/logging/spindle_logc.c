@@ -381,7 +381,7 @@ int spindle_debug_printf_impl(int priority, const char *file, unsigned int line,
    char buffer[4096];
    int pos;
    int result;
-   char *last_slash;
+   const char *last_slash;
    
    if (!initialized) {
       if (strcmp(spindle_debug_name, "UNKNOWN") == 0) {

@@ -36,7 +36,8 @@ int badhash(const char *s) {
 
 static char *exitSocketPath(const char *location)
 {
-   char hostname[256], *dot, *endslash;
+   char hostname[256], *dot;
+   const char *endslash;
    char socketpath[LINUX_MAX_SUN_PATH];
    int result;
 

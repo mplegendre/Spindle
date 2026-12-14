@@ -309,7 +309,8 @@ int ModifyArgv::modifyCmdLine()
 
    int new_argv_size = argc + 9 + daemon_argc;
    new_argv = (char **) malloc(sizeof(char *) * new_argv_size);
-   
+
+   (void) daemon_argv;
    int n = 0;
    int p = parser->launcherAt();
    if (p == -1) p = 0;

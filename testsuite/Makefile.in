@@ -410,7 +410,7 @@ CLEANFILES = libtest10.c libtest11.c libtest12.c libtest13.c \
 	libsymbind_a.so libsymbind_b.so libsymbind_c.so \
 	libsymbind_d.so libsymbind_e.so libsymbind_f.so \
 	libsymbind_g.so interpreter_test \
-	interpreter_test_dir/interpreter_test_perl alias exec_shell.sh \
+	interpreter_test_dir/interpreter_test_perl exec_shell.sh \
 	exec_shell.tcsh exec_shell_env.sh exec_shell_expected_output \
 	exec_shell crash_test crash_test_fixedaddr crash_test_pie \
 	libcrashfuncs.so libcrashctor.so libcrashfixed.so \

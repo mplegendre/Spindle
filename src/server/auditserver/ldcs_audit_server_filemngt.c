@@ -209,7 +209,7 @@ int filemngt_read_file(char *filename, void *buffer, size_t *size, int strip,
       debug_printf2("Could not read file %s from disk, errcode = %d\n", filename, *errcode);
       return 0;
    }
-   int was_elf;
+   int was_elf = 0;
    result = read_file_and_strip(f, buffer, size, strip, 0, &was_elf);
    if (result == -1)
       err_printf("Error reading from file %s: %s\n", filename, strerror(errno));

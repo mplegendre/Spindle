@@ -602,7 +602,7 @@ static int handle_client_get_alias(ldcs_process_data_t *procdata, int nc, char *
    ldcs_client_t *client = procdata->client_table + nc;
    debug_printf2("Alias from '%s' to '%s'. Shifting processing to target of alias\n",
                  client->query_globalpath, alias_to);
-   strncpy(client->query_aliasfrom, client->query_globalpath, MAX_PATH_LEN+2);
+   strcpy(client->query_aliasfrom, client->query_globalpath);
    strncpy(client->query_globalpath, alias_to, MAX_PATH_LEN+1);
    parseFilenameNoAlloc(client->query_globalpath, client->query_filename, client->query_dirname, MAX_PATH_LEN);
    return 0;
@@ -946,7 +946,7 @@ static int handle_read_and_broadcast_file(ldcs_process_data_t *procdata, char *p
    int errcode = 0, already_loaded;
    char alias_to_buffer[MAX_PATH_LEN+1], *alias_to = NULL;
    int replicate = 0;
-   
+   int was_stripped = 0;   
 
    starttime = ldcs_get_time();
    debug_printf3("Checking if %s is an alias\n", pathname);
@@ -993,7 +993,6 @@ static int handle_read_and_broadcast_file(ldcs_process_data_t *procdata, char *p
    /* Actually read the file into the buffer */
    starttime = ldcs_get_time();
 
-   int was_stripped = 0;
    result = filemngt_read_file(pathname, buffer, &newsize, should_strip,
                                &errcode, &was_stripped);
    if (result == -1) {

@@ -108,7 +108,8 @@ void LSFLauncher::parseHost(const char *hosts, void *data, int cur_index)
    }
 
    char *hostname = (char *) malloc(hostname_len+1);
-   strncpy(hostname, hosts, hostname_len);
+   if (hostname_len)
+      strncpy(hostname, hosts, hostname_len);
    hostname[hostname_len] = '\0';
 
    char **loc = (char **) data;

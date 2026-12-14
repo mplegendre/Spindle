@@ -532,7 +532,8 @@ private:
 
       if (msg_begin != msg_size) {
          int remaining_bytes = msg_size - msg_begin;
-         strncat(con->unfinished_msg, msg + msg_begin, remaining_bytes);
+         int space_left = MAX_MESSAGE - strlen(con->unfinished_msg);
+         strncat(con->unfinished_msg, msg + msg_begin, remaining_bytes < space_left ? remaining_bytes : space_left);
       }
 
       return true;

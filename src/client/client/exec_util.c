@@ -139,7 +139,7 @@ int adjust_if_script(const char *orig_path, char *reloc_path, char **argv, char 
    *new_argv = NULL;
 
    if (argv && argv[0] && strcmp(argv[0], orig_path) != 0) {
-      char *lastslash = strrchr(orig_path, '/');
+      const char *lastslash = strrchr(orig_path, '/');
       if (!lastslash || (lastslash && strcmp(lastslash+1, argv[0]) != 0)) {
          debug_printf2("Not treating %s as a script because it's argv[0] (%s) is different than the executable, "
                        "and Spindle can't emulate that\n", orig_path, argv[0]);
@@ -368,9 +368,9 @@ char *find_path_component(int ldcsid, const char *orig_exec, int *errcode)
 
 int calc_static_tls(const char *orig_exec, const char *path_component, const char **envp, char **glibc_tunables_env_value, int *updated_existing_environ)
 {
-   const char *ld_preload = NULL, *ld_library_path = NULL, *glibc_tunables = NULL;
+   const char *ld_preload = NULL, *ld_library_path = NULL, *glibc_tunables = NULL, *sresult;
    char cwd[MAX_PATH_LEN+1];
-   int i, result;
+   int i, result, error;
    ssize_t tls_size, tls_alignment;
 
    if (glibc_tunables_env_value)
@@ -396,7 +396,12 @@ int calc_static_tls(const char *orig_exec, const char *path_component, const cha
       ld_preload = getenv("LD_PRELOAD");
       glibc_tunables = getenv("GLIBC_TUNABLES");
    }
-   getcwd(cwd, MAX_PATH_LEN+1);
+   sresult = getcwd(cwd, MAX_PATH_LEN+1);
+   if (!sresult) {
+      error = errno;
+      err_printf("Could not get CWD in calc_static_tls: %s\n", strerror(error));
+      return -1;
+   }
 
    debug_printf2("calc_static_tls for %s with path_component %s, LD_PRELOAD=%s\n", orig_exec, path_component ? path_component : "NULL", ld_preload ? ld_preload : "NULL");
    result = send_static_tls_query(ldcsid, orig_exec, ld_library_path, ld_preload, cwd, path_component, &tls_size, &tls_alignment);

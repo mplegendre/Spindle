@@ -549,8 +549,14 @@ static library_list_t *get_libraries(static_tls_info_t *info, const char *ldso)
          setenv("LD_PRELOAD", info->ld_preload, 1);
       else
          unsetenv("LD_PRELOAD");
-      if (info->cwd)
-         chdir(info->cwd);
+      if (info->cwd) {
+         result = chdir(info->cwd);
+         if (result == -1) {
+            int error = errno;
+            err_printf("Could not chdir to %s: %s\n", info->cwd, strerror(error));
+            exit(-1);
+         }
+      }
       dup2(pipe_fd[PWR], 1);
       dup2(pipe_fd[PWR], 2);
       execv(args[0], (char * const*) args);
