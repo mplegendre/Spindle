@@ -22,6 +22,7 @@ Place, Suite 330, Boston, MA 02111-1307 USA
 #include "ldcs_api.h"
 #include "intercept.h"
 #include "writablegot.h"
+#include "cookie_to_linkmap.h"
 #include <assert.h>
 #include <errno.h>
 #include <stdlib.h>
@@ -30,7 +31,6 @@ Place, Suite 330, Boston, MA 02111-1307 USA
 #include <unistd.h>
 
 static uintptr_t *firstcookie = NULL;
-static signed long cookie_shift = 0;
 
 unsigned int la_version(unsigned int version) AUDIT_EXPORT;
 char *la_objsearch(const char *name, uintptr_t *cookie, unsigned int flag) AUDIT_EXPORT;
@@ -77,18 +77,6 @@ char *la_objsearch(const char *name, uintptr_t *cookie, unsigned int flag)
 extern unsigned int spindle_la_objopen(struct link_map *map, Lmid_t lmid, uintptr_t *cookie);
 unsigned int la_objopen(struct link_map *map, Lmid_t lmid, uintptr_t *cookie)
 {
-   signed long shift;
-
-   /* In glibc the difference between the link_map and the cookie is constant.
-      We'll want the link_map later, so the first time we get told about a 
-      cookie and link_map we'll calculate and save their difference.  That way 
-      we'll be able to shift from cookie to link_map in the future.
-      
-      If the difference between link_map and cookie becomes non-constant (the
-      assert below fails), then we'll have to start storing an actual mapping 
-      to convert from cookies to link_maps.
-   */
-      
    debug_printf3("la_objopen(): loading %s, link_map = %p, lmid = %s, cookie = %p\n",
                  map->l_name, map,
                  (lmid == LM_ID_BASE) ?  "LM_ID_BASE" :
@@ -97,16 +85,9 @@ unsigned int la_objopen(struct link_map *map, Lmid_t lmid, uintptr_t *cookie)
                  cookie);
    restore_pathpatch();      
 
+   add_to_cookie_map(cookie, map);
    if (!firstcookie) {
       firstcookie = cookie;
-   }
-   
-   shift = ((unsigned char *) map) - ((unsigned char *) cookie);
-   if (cookie_shift)
-      assert(cookie_shift == shift);
-   else {
-      cookie_shift = shift;
-      debug_printf3("Set cookie_shift to %ld\n", (unsigned long) shift);
    }
 
    add_wgot_library(map);
@@ -134,11 +115,6 @@ void la_activity (uintptr_t *cookie, unsigned int flag)
    return;
 }
 
-struct link_map *get_linkmap_from_cookie(uintptr_t *cookie)
-{
-   return (struct link_map *) (((unsigned char *) cookie) + cookie_shift);
-}
-
 void la_preinit(uintptr_t *cookie)
 {
    debug_printf3("la_preinit(): %p\n", cookie);
@@ -162,6 +138,7 @@ unsigned int la_objclose (uintptr_t *cookie)
        client_done(); 
      */
   }
+  rm_from_cookie_map(cookie);
 
   return spindle_la_objclose(cookie);
 }
